@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>WAJJUMA QUINCAILLERIE</title>
+<html lang="fr">
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#C00000">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <head><meta charset="utf-8"><title>WAJJUMA QUINCAILLERIE</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#ffffff;--fg:#14233F;--card:#fff;--bd:#DCE6F5;--ac:#1F4A86;--ac2:#E8EEF8;--gd:#F28C28;--gd2:#FFC48A;--mu:#6B7A90;--rd:#c0392b;--sb:#0F2547;--sf:#DCE6F5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -561,4 +565,10 @@ function delUser(id){const u=DB.users.find(a=>a.id===id);if(!u)return;if(id===SI
 if(u.role==='Admin'&&DB.users.filter(a=>a.role==='Admin').length<2)return toast('Il faut conserver au moins un Admin.');
 dlg('Supprimer l’utilisateur « '+u.nom+' » ?',()=>{DB.users=DB.users.filter(a=>a.id!==id);save();reroute()})}
 if(me())route();else showLock();
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body></html>
