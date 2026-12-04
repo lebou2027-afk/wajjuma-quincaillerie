@@ -1,18 +1,19 @@
-const CACHE = 'wajjuma-v1';
-const FILES = [
-  '/wajjuma-quincaillerie/',
-  '/wajjuma-quincaillerie/index.html',
-  '/wajjuma-quincaillerie/manifest.json',
-  '/wajjuma-quincaillerie/icon-192.png',
-  '/wajjuma-quincaillerie/icon-512.png'
-];
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+// WAJJUMA — service worker : réseau d'abord (toujours la dernière version), cache en secours hors ligne
+const CACHE='wjq-v2';
+const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).catch(()=>{}));
 });
-
-self.addEventListener('fetch', e => {
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  const r=e.request;
+  if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
   e.respondWith(
-    caches.match(e.request).then(r => r || fetch(e.request))
+    fetch(r,{cache:'no-store'}).then(res=>{
+      const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp));return res;
+    }).catch(()=>caches.match(r).then(m=>m||caches.match('./index.html')))
   );
 });
